@@ -48,13 +48,18 @@ aarch64-linux-readelf -d hello | grep NEEDED
  0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
 ```
 
-## Command to obtain the build.log file
-Executing this commands in bash will generated the required build.log
+## How to Build This Project
 
-```
+### Prerequisites
+You need the AArch64 cross-compilation toolchain installed. This project uses tools with the prefix `aarch64-linux-`.
+
+The toolchain is available from: https://toolchains.bootlin.com/
+
+### Option 1: Toolchain Already on System PATH 
+If you have already installed the toolchain and it's available globally:
+
+```bash
 export CROSS_COMPILE=aarch64-linux-
-export PATH="$PWD/../../aarch64--glibc--stable-2026.08-1/bin:$PATH"
-# If your toolchain is not already on PATH, export its bin directory here too.
 
 {
     printf 'CROSS_COMPILE=%s\n' "$CROSS_COMPILE"
@@ -65,6 +70,34 @@ export PATH="$PWD/../../aarch64--glibc--stable-2026.08-1/bin:$PATH"
 build_status=${PIPESTATUS[0]}
 printf 'Build exit status: %d\n' "$build_status" | tee -a build.log
 ```
+
+Verify the toolchain is available:
+```bash
+which aarch64-linux-gcc
+```
+
+### Option 2: Toolchain in a Specific Location
+
+If the toolchain is located in a known path relative to this project (as in the course structure):
+
+```bash
+export CROSS_COMPILE=aarch64-linux-
+# Update this path based on where YOUR toolchain is located
+export PATH="$PWD/../../aarch64--glibc--stable-2026.08-1/bin:$PATH"
+
+{
+    printf 'CROSS_COMPILE=%s\n' "$CROSS_COMPILE"
+    "${CROSS_COMPILE}gcc" --version &&
+    make clean &&
+    make
+} 2>&1 | tee build.log
+build_status=${PIPESTATUS[0]}
+printf 'Build exit status: %d\n' "$build_status" | tee -a build.log
+```
+
+**Important:** Replace `../../aarch64--glibc--stable-2026.08-1/bin` with the actual path where 
+your Bootlin toolchain is located.
+
 
 ## Questions answered: 
 1. **Which compiler option produces position-independent code?**
